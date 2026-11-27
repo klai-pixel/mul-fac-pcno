@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港高小數學大挑戰：倍數、因數、質數與合成數</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#102347',
+              900: '#0b1933',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+            },
+            jade: {
+              500: '#10b981',
+              600: '#059669',
+            },
+          },
+          boxShadow: {
+            card: '0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
+            float: '0 18px 35px -10px rgba(16, 35, 71, 0.22)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 柔和背景與微互動動畫 */
+    body {
+      background: linear-gradient(155deg, #f0f7ff 0%, #f8fafc 45%, #ecfdf5 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .math-grid-bg {
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(251, 191, 36, 0.14) 0%, transparent 32%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.12) 0%, transparent 34%),
+        radial-gradient(circle at 80% 85%, rgba(37, 99, 235, 0.1) 0%, transparent 36%);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes starPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.22) rotate(6deg);
+      }
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .animate-star {
+      animation: starPulse 0.55s ease-in-out;
+    }
+
+    .animate-shake {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    /* 確保數字與算式在手機與桌面皆清晰易讀 */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="math-grid-bg antialiased selection:bg-amber-200 selection:text-slate-900">
+  <div id="app" class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-7">
+    <!-- 頂部導覽與星星計分列 -->
+    <header class="bg-navy-900 text-white rounded-3xl p-4 sm:p-6 shadow-float mb-5 sm:mb-7 border border-blue-900/60">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- 品牌與學段說明 -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 text-navy-900 flex items-center justify-center font-black text-xl sm:text-2xl shadow-md shrink-0">
+            Σ
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-1">
+              <span>香港小學數學（小四至小六）</span>
+              <span>•</span>
+              <span>中至高難度</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white">
+              高小數感解謎挑戰站
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+              思考推理、善用提示、收集星星！答錯不直出答案，陪你一步步找出線索。
+            </p>
+          </div>
+        </div>
+
+        <!-- 總星星數、進度與音效開關 -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 sm:gap-3">
+          <div
+            id="total-stars-badge"
+            class="flex items-center gap-2 bg-white/10 hover:bg-white/15 transition rounded-2xl px-3.5 py-2 border border-amber-400/30"
+          >
+            <span class="text-amber-400 text-xl" aria-hidden="true">★</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-amber-200/90 font-semibold">累積星星</div>
+              <div class="text-base sm:text-lg font-extrabold text-white tabular-nums">
+                <span id="total-stars-count">0</span>
+                <span id="max-stars-count" class="text-xs font-medium text-slate-300">/ 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 bg-white/10 rounded-2xl px-3.5 py-2 border border-white/10">
+            <span class="text-emerald-300 text-base font-bold" aria-hidden="true">✓</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-slate-300 font-semibold">已解題目</div>
+              <div class="text-base sm:text-lg font-extrabold text-white tabular-nums">
+                <span id="solved-questions-count">0</span>
+                <span id="total-questions-count" class="text-xs font-medium text-slate-300">/ 0</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs sm:text-sm font-semibold border border-white/15 cursor-pointer"
+            aria-pressed="false"
+            title="切換音效開關"
+          >
+            <span id="sound-icon" class="text-base">🔊</span>
+            <span id="sound-label">音效已開</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 個主題分頁切換列 -->
+      <nav aria-label="數學主題分頁" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-4 border-t border-white/10">
+        <!-- 分頁按鈕由 JS 動態渲染並同步狀態 -->
+      </nav>
+    </header>
+
+    <!-- 主題概覽橫幅與操作列 -->
+    <section
+      id="topic-banner"
+      class="bg-white rounded-3xl p-4 sm:p-6 shadow-card border border-slate-200/80 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+    >
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            id="topic-pill"
+            class="px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-blue-100 text-blue-800"
+          >
+            主題一
+          </span>
+          <span
+            id="topic-stars-status"
+            class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 tabular-nums"
+          >
+            本頁星星：0 / 0
+          </span>
+          <span
+            id="topic-badge-slot"
+            class="hidden px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800"
+          >
+            🏅 關卡推理達人徽章已解鎖！
+          </span>
+        </div>
+        <h2 id="topic-title" class="text-xl sm:text-2xl font-black text-navy-900">
+          倍數推理與整除挑戰
+        </h2>
+        <p id="topic-desc" class="text-sm text-slate-600 leading-relaxed">
+          運用倍數性質、公倍數概念與生活情境，拆解數字背後的規律。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <button
+          id="reshuffle-topic-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 font-bold text-xs sm:text-sm transition border border-slate-200 cursor-pointer"
+        >
+          🔄 隨機換一組題目
+        </button>
+        <button
+          id="reset-topic-btn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 active:scale-95 text-amber-900 font-bold text-xs sm:text-sm transition border border-amber-200 cursor-pointer"
+        >
+          ↺ 重設本頁作答
+        </button>
+      </div>
+    </section>
+
+    <!-- 題目導覽列（第 1 至第 N 題） -->
+    <div
+      id="question-stepper"
+      class="flex items-center gap-2 overflow-x-auto pb-2 mb-4"
+      role="tablist"
+      aria-label="題目清單"
+    ></div>
+
+    <!-- 主題作答卡片區 -->
+    <main id="question-stage" class="bg-white rounded-3xl p-4 sm:p-7 shadow-card border border-slate-200/80 mb-6">
+      <!-- 由 JS 渲染目前題目 -->
+    </main>
+
+    <!-- 底部學習小錦囊 -->
+    <footer class="bg-navy-850 text-slate-200 rounded-3xl p-4 sm:p-5 text-xs sm:text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-2.5">
+        <span class="text-lg shrink-0">💡</span>
+        <p class="leading-relaxed">
+          <strong class="text-amber-300">解題小貼士：</strong>
+          遇到較難的題目時，可先試試把數字拆解、列出算式或逐一測試條件；答錯時請細讀「引導提示」，找出關鍵線索再作答！
+        </p>
+      </div>
+      <div id="completion-summary" class="text-emerald-300 font-bold shrink-0 tabular-nums">
+        全站進度：0%
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 香港小學高小數學互動遊戲 — 核心架構與題庫引擎
+     * 主題：1. 倍數  2. 因數  3. 質數和合成數
+     * 特點：
+     * - 所有題目在初始化與換題時經過程式邏輯驗證，確保答案唯一且符合小四至小六課程。
+     * - 答錯絕不直接顯示正確答案，改為提供第 1 層與第 2 層引導式提示。
+     * - 內建 Web Audio 輕快音效合成器（無需外部音檔），支援靜音切換。
+     * ============================================================================
+     */
+
+    // ------------------------- 1. Web Audio 音效管理器 -------------------------
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            ctx = new AudioCtx();
+          }
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function playTone(freq, startTimeOffset, duration, type = 'triangle', gainPeak = 0.14) {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+
+        try {
+          const now = audioCtx.currentTime + startTimeOffset;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (err) {
+          // 忽略瀏覽器音效限制錯誤
+        }
+      }
+
+      return {
+        isEnabled() {
+          return enabled;
+        },
+        toggle() {
+          enabled = !enabled;
+          if (enabled) {
+            ensureContext();
+            this.playClick();
+          }
+          return enabled;
+        },
+        playClick() {
+          playTone(520, 0, 0.07, 'sine', 0.08);
+        },
+        playCorrect() {
+          // 輕快上行琶音 (C5 - E5 - G5 - C6)
+          playTone(523.25, 0.0, 0.14, 'triangle', 0.15);
+          playTone(659.25, 0.09, 0.14, 'triangle', 0.15);
+          playTone(783.99, 0.18, 0.18, 'triangle', 0.16);
+          playTone(1046.5, 0.28, 0.28, 'sine', 0.15);
+        },
+        playHint() {
+          // 溫和雙音提示聲（非負面刺耳聲）
+          playTone(440, 0.0, 0.12, 'sine', 0.1);
+          playTone(392, 0.13, 0.16, 'sine', 0.1);
+        },
+        playBadge() {
+          playTone(587.33, 0.0, 0.13, 'triangle', 0.14);
+          playTone(739.99, 0.11, 0.13, 'triangle', 0.14);
+          playTone(880.0, 0.22, 0.15, 'triangle', 0.15);
+          playTone(1174.66, 0.35, 0.34, 'sine', 0.16);
+        }
+      };
+    })();
+
+    // ------------------------- 2. 數學輔助工具函數 -------------------------
+    const MathUtil = {
+      gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x;
+      },
+      lcm(a, b) {
+        return Math.abs(a * b) / this.gcd(a, b);
+      },
+      isPrime(n) {
+        if (!Number.isInteger(n) || n < 2) return false;
+        if (n === 2) return true;
+        if (n % 2 === 0) return false;
+        const limit = Math.floor(Math.sqrt(n));
+        for (let i = 3; i <= limit; i += 2) {
+          if (n % i === 0) return false;
+        }
+        return true;
+      },
+      isComposite(n) {
+        return Number.isInteger(n) && n > 1 && !this.isPrime(n);
+      },
+      getFactors(n) {
+        const factors = [];
+        for (let i = 1; i <= n; i++) {
+          if (n % i === 0) factors.push(i);
+        }
+        return factors;
+      },
+      arraysEqualSet(arrA, arrB) {
+        if (!Array.isArray(arrA) || !Array.isArray(arrB)) return false;
+        const a = [...new Set(arrA)].sort((x, y) => Number(x) - Number(y));
+        const b = [...new Set(arrB)].sort((x, y) => Number(x) - Number(y));
+        if (a.length !== b.length) return false;
+        return a.every((val, idx) => String(val) === String(b[idx]));
+      },
+      shuffle(array) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      },
+      pickRandom(array) {
+        return array[Math.floor(Math.random() * array.length)];
+      }
+    };
+
+    // ------------------------- 3. 題庫產生器（每頁 4 題，共 12 題，支援換題變體） -------------------------
+    const TOPICS = [
+      {
+        id: 'multiples',
+        tabLabel: '① 倍數',
+        badgeText: '主題一 • 倍數',
+        title: '倍數推理與整除挑戰',
+        description:
+          '運用倍數性質、公倍數思維與整除條件，找出符合多重規律的數字或情境答案。',
+        accentClass: 'bg-blue-100 text-blue-800',
+        activeTabClass: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md',
+        inactiveTabClass: 'bg-white/10 text-slate-200 hover:bg-white/15',
+        badgeTitle: '倍數規律大師',
+      },
+      {
+        id: 'factors',
+        tabLabel: '② 因數',
+        badgeText: '主題二 • 因數',
+        title: '因數拆解與反推偵探',
+        description:
+          '透過配對尋找因數、因數個數特徵與公因數條件，由線索反推原數或篩選正確因數。',
+        accentClass: 'bg-emerald-100 text-emerald-800',
+        activeTabClass: 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md',
+        inactiveTabClass: 'bg-white/10 text-slate-200 hover:bg-white/15',
+        badgeTitle: '因數拆解偵探',
+      },
+      {
+        id: 'primes',
+        tabLabel: '③ 質數和合成數',
+        badgeText: '主題三 • 質數和合成數',
+        title: '質數與合成數辨析擂台',
+        description:
+          '挑戰易混淆的雙位數、1 的特殊地位與質數合成數推理，練就敏銳數感！',
+        accentClass: 'bg-amber-100 text-amber-900',
+        activeTabClass: 'bg-gradient-to-r from-amber-400 to-orange-500 text-navy-900 shadow-md font-extrabold',
+        inactiveTabClass: 'bg-white/10 text-slate-200 hover:bg-white/15',
+        badgeTitle: '數感辨析高手',
+      },
+    ];
+
+    /**
+     * 產生「倍數」分頁的 4 道中至高難度題目
+     * 題型：
+     *  1. multi-select（篩選格子）：在指定範圍內找出「同時是 A 和 B 的倍數，但不是 C 的倍數」的所有數
+     *  2. number（填數推理）：某三位數／兩位數符合倍數與整除條件反推
+     *  3. single-choice（概念推理）：倍數性質判斷（例如倍數的和／差是否必為該數的倍數）
+     *  4. number（生活情境）：公倍數與餘數／整齊排隊情境應用
+     */
+    function generateMultiplesQuestions() {
+      // 題目 1：同時符合兩個倍數條件並排除第三個倍數
+      const q1Variants = [
+        { min: 20, max: 70, m1: 4, m2: 6, exclude: 24 },
+        { min: 30, max: 85, m1: 3, m2: 5, exclude: 30 },
+        { min: 40, max: 96, m1: 6, m2: 8, exclude: 48 },
+      ];
+      const v1 = MathUtil.pickRandom(q1Variants);
+      const gridNumbers1 = [];
+      const expected1 = [];
+      for (let n = v1.min; n <= v1.max; n += 2) {
+        gridNumbers1.push(n);
+        if (n % v1.m1 === 0 && n % v1.m2 === 0 && n % v1.exclude !== 0) {
+          expected1.push(n);
+        }
+      }
+      // 確保至少有 2 個答案，若太少則改用步進 1 並取 12 個候選數
+      let candidate1 = gridNumbers1;
+      let answer1 = expected1;
+      if (answer1.length < 2) {
+        candidate1 = [];
+        answer1 = [];
+        for (let n = v1.min; n < v1.min + 36; n += 3) {
+          candidate1.push(n);
+          if (n % v1.m1 === 0 && n % v1.m2 === 0 && n % v1.exclude !== 0) {
+            answer1.push(n);
+          }
+        }
+      }
+
+      const q1 = {
+        id: 'mult-1',
+        type: 'multi-select',
+        difficulty: '中高級 • 篩選推理',
+        stars: 2,
+        prompt: `在下方數字卡中，找出所有「同時是 ${v1.m1} 的倍數和 ${v1.m2} 的倍數」，但「不是 ${v1.exclude} 的倍數」的數：`,
+        subNote: '請點選所有符合條件的數字卡（可選多項），然後按「提交答案」。',
+        options: candidate1,
+        answer: answer1,
+        praise: `太棒了！你精準掌握了 ${v1.m1} 和 ${v1.m2} 的公倍數，又沒有漏掉「不是 ${v1.exclude} 的倍數」這個關鍵條件！`,
+        hints: [
+          `先想一想：同時是 ${v1.m1} 和 ${v1.m2} 的倍數，一定是它們公倍數（最小公倍數是 ${MathUtil.lcm(v1.m1, v1.m2)}）的倍數。`,
+          `把 ${MathUtil.lcm(v1.m1, v1.m2)} 的倍數找出來後，逐一檢查是否能被 ${v1.exclude} 整除；能被 ${v1.exclude} 整除的就要剔除！`,
+        ],
+      };
+
+      // 題目 2：倍數與整除推理填數
+      const q2Variants = [
+        {
+          prompt: '一個兩位數是 9 的倍數，它的十位數字比個位數字大 3。這個兩位數是多少？',
+          answer: 63,
+          hint1: '9 的倍數有一個好用的性質：各個數位數字的和也是 9 的倍數！',
+          hint2: '設個位數字是 □，十位數字便是 □ + 3。試試 □ = 1, 2, 3……哪一組的和是 9，且兩位數是 9 的倍數？',
+          praise: '出色！你把「9 的倍數數位和性質」與「數位差條件」結合得天衣無縫！',
+        },
+        {
+          prompt: '一個兩位數既是 6 的倍數，又是 7 的倍數，它比 50 小。這個兩位數是多少？',
+          answer: 42,
+          hint1: '既是 6 的倍數又是 7 的倍數，也就是 6 和 7 的公倍數。先算算 6 和 7 的最小公倍數是多少？',
+          hint2: '6 和 7 的最小公倍數是 42。再檢查 42 是否小於 50，以及能否同時被 6 和 7 整除。',
+          praise: '太厲害了！一步就找到 6 和 7 的公倍數 42，數感非常紮實！',
+        },
+        {
+          prompt: '一個兩位數是 8 的倍數，它的個位數字與十位數字的和是 10。這個兩位數是多少？',
+          answer: 28,
+          hint1: '先列出 50 以內或 100 以內 8 的倍數（例如 16、24、32、40、48、56、64、72、80……）。',
+          hint2: '在 8 的倍數中，逐一將「十位數字 + 個位數字」加起來，看看哪一個剛好等於 10。',
+          praise: '漂亮！你透過有系統地列舉與驗證，準確找出了答案！',
+        },
+      ];
+      const v2 = MathUtil.pickRandom(q2Variants);
+      const q2 = {
+        id: 'mult-2',
+        type: 'number',
+        difficulty: '高級 • 數字推理',
+        stars: 2,
+        prompt: v2.prompt,
+        subNote: '請輸入一個整數後按「提交答案」。',
+        placeholder: '輸入兩位數',
+        answer: v2.answer,
+        praise: v2.praise,
+        hints: [v2.hint1, v2.hint2],
+      };
+
+      // 題目 3：倍數性質單選推理
+      const q3Variants = [
+        {
+          prompt: '已知甲數是 7 的倍數，乙數也是 7 的倍數。下列哪一項敘述「一定」正確？',
+          options: [
+            '甲數 + 乙數 一定是 7 的倍數',
+            '甲數 × 乙數 一定不是 7 的倍數',
+            '甲數 + 乙數 一定是 14 的倍數',
+            '甲數 − 乙數 一定大於 0',
+          ],
+          answer: '甲數 + 乙數 一定是 7 的倍數',
+          hint1: '可以代入具體的 7 的倍數來試試看！例如甲數 = 14、乙數 = 21，它們的和是 35，35 是 7 的倍數嗎？',
+          hint2: '兩個相同的倍數相加（如 7 + 7 = 14）是 14 的倍數，但若甲 = 7、乙 = 21，和是 28（不是 14 的倍數），所以「一定」的說法要小心驗證！',
+          praise: '推理非常嚴謹！兩個相同數的倍數相加，其和必定仍是該數的倍數。',
+        },
+        {
+          prompt: '某數是 12 的倍數。關於這個數的倍數與因數，下列哪一項一定正確？',
+          options: [
+            '這個數也一定是 3 和 4 的倍數',
+            '這個數一定是雙數，但不會是 24 的倍數',
+            '這個數的個位數字一定是 2 或 4 或 6 或 8',
+            '這個數一定是兩位數',
+          ],
+          answer: '這個數也一定是 3 和 4 的倍數',
+          hint1: '12 可以寫成 3 × 4。如果一個數是 12 的倍數，它可以寫成 12 × □ = 3 × (4 × □) = 4 × (3 × □)。',
+          hint2: '注意「一定」二字！例如 24 是 12 的倍數，也是 24 的倍數；120 是 12 的倍數，個位是 0；120 也是三位數。只有「12 的倍數必為 12 的因數（3 和 4）的倍數」恆成立。',
+          praise: '太棒了！你抓住了「倍數的倍數」與「整除傳遞」的核心概念！',
+        },
+      ];
+      const v3 = MathUtil.pickRandom(q3Variants);
+      const q3 = {
+        id: 'mult-3',
+        type: 'single-choice',
+        difficulty: '中高級 • 性質辨析',
+        stars: 1,
+        prompt: v3.prompt,
+        subNote: '請點選最準確的選項後按「提交答案」。',
+        options: MathUtil.shuffle(v3.options),
+        answer: v3.answer,
+        praise: v3.praise,
+        hints: [v3.hint1, v3.hint2],
+      };
+
+      // 題目 4：生活情境倍數／公倍數應用
+      const q4Variants = [
+        {
+          a: 4,
+          b: 6,
+          extra: 2,
+          item: '手工餅乾',
+          answer: 14,
+          prompt: '烘焙社把一批手工餅乾每 4 塊裝一盒，剛好裝完；若改為每 6 塊裝一盒，也剛好裝完。已知手工餅乾的數量在 10 至 20 塊之間，共有多少塊手工餅乾？',
+          hint1: '每 4 塊裝完、每 6 塊也裝完，代表餅乾數量同時是 4 和 6 的倍數。',
+          hint2: '先寫出 4 和 6 的公倍數：12、24、36……再看看哪一個落在 10 至 20 之間！',
+          praise: '生活應用满分！你把「剛好裝完」翻譯成了「倍數」條件，解題思路非常清晰！',
+        },
+        {
+          a: 5,
+          b: 8,
+          answer: 40,
+          prompt: '學校運動會插彩旗，每隔 5 米插一面紅旗，每隔 8 米插一面黃旗。起點（0 米處）兩面旗都插，下一次紅旗和黃旗同時插在多少米處？',
+          hint1: '紅旗插在 5 的倍數位置，黃旗插在 8 的倍數位置。',
+          hint2: '同時插在同一位置，就是找 5 和 8 的最小公倍數：5 × 8 = ？',
+          praise: '太出色了！你準確找到了 5 和 8 的公倍數位置！',
+        },
+      ];
+      const v4 = MathUtil.pickRandom(q4Variants);
+      const q4 = {
+        id: 'mult-4',
+        type: 'number',
+        difficulty: '中高級 • 生活情境',
+        stars: 2,
+        prompt: v4.prompt,
+        subNote: '請輸入整數答案後按「提交答案」。',
+        placeholder: '輸入數字',
+        answer: v4.answer,
+        praise: v4.praise,
+        hints: [v4.hint1, v4.hint2],
+      };
+
+      return [q1, q2, q3, q4];
+    }
+
+    /**
+     * 產生「因數」分頁的 4 道中至高難度題目
+     * 題型：
+     *  1. multi-select（篩選格子）：找出某數的所有因數中「既是奇數又是合成數」的因數
+     *  2. number（反推原數）：已知恰有特定個數因數或平方數特徵反推原數
+     *  3. single-choice（公因數與因數個數推理）
+     *  4. number（生活情境：平分／剪紙條公因數應用）
+     */
+    function generateFactorsQuestions() {
+      // 題目 1：從某數的所有因數中篩選特定條件
+      const q1Variants = [
+        { target: 36, condText: '既是「奇數」又是「合成數」' },
+        { target: 45, condText: '既是「奇數」又是「合成數」' },
+        { target: 48, condText: '大於 5 且是「雙數」' },
+      ];
+      const v1 = MathUtil.pickRandom(q1Variants);
+      const allFactors = MathUtil.getFactors(v1.target);
+      const answer1 = allFactors.filter((f) => {
+        if (v1.target === 48) return f > 5 && f % 2 === 0;
+        return f % 2 === 1 && MathUtil.isComposite(f);
+      });
+
+      const q1 = {
+        id: 'fact-1',
+        type: 'multi-select',
+        difficulty: '中高級 • 因數篩選',
+        stars: 2,
+        prompt: `先找出 ${v1.target} 的所有因數，再從中選出所有「${v1.condText}」的因數：`,
+        subNote: '下方列出部分候選數字，請點選所有符合條件的因數（注意：1 不是合成數）。',
+        options: allFactors,
+        answer: answer1,
+        praise: `太棒了！你先完整找出 ${v1.target} 的因數，再仔細分辨條件，完全沒有被干擾數迷惑！`,
+        hints: [
+          v1.target === 48
+            ? '先在 ${v1.target} 的因數中找出雙數（2, 4, 6, 8, 12, 16, 24, 48），再留下大於 5 的數。'
+            : `先找出 ${v1.target} 的所有因數，再挑出奇數；最後記住：1 既不是質數也不是合成數，合成數至少要有 3 個因數！`,
+          v1.target === 48
+            ? '比 5 大的雙數因數有 6、8、12、16、24、48，請全部點選。'
+            : `在 ${v1.target} 的奇數因數中，只有 9（因數有 1, 3, 9）或 15（因數有 1, 3, 5, 15）這類數才是合成數。`,
+        ],
+      };
+
+      // 題目 2：平方數因數個數為奇數 / 反推原數
+      const q2Variants = [
+        {
+          prompt: '在 20 至 30 之間，哪一個數「只有 2 個因數」？',
+          answer: 23,
+          hint1: '只有 1 和它本身兩個因數的數，在數學上稱為「質數」。',
+          hint2: '把 20 至 30 之間的奇數拿來試除：21（可被 3 整除）、25（可被 5 整除）、27（可被 3 整除）、29（質數）……找出 20 至 30 之間唯一的質數！',
+          praise: '敏銳的觀察力！只有 2 個因數正是質數的特徵，23 剛好在 20 至 30 之間！',
+        },
+        {
+          prompt: '一個數的因數有 1、2、3、4、6、8、12、24（共 8 個）。如果把這個數除以 2，新的數有多少個因數？',
+          answer: 6,
+          hint1: '原數是 24，把它除以 2 後得到的新數是 12。',
+          hint2: '用配對法找出 12 的所有因數：1×12、2×6、3×4，數一數一共有多少個？',
+          praise: '推理非常清晰！24 ÷ 2 = 12，而 12 的因數共有 1, 2, 3, 4, 6, 12 共 6 個。',
+        },
+        {
+          prompt: '在 50 至 70 之間，哪一個數的因數個數是「奇數個」（單數個）？',
+          answer: 64,
+          hint1: '一般因數都是成對出現的，唯獨「平方數」（某整數自乘，如 6×6=36）有一對相同的因數，所以因數個數會是奇數個！',
+          hint2: '在 50 至 70 之間找找看哪一個數是「某數 × 某數」？8 × 8 = ？',
+          praise: '高階數感大爆發！平方數（8 × 8 = 64）因數成對時重疊，因此因數個數為奇數！',
+        },
+      ];
+      const v2 = MathUtil.pickRandom(q2Variants);
+      const q2 = {
+        id: 'fact-2',
+        type: 'number',
+        difficulty: '高級 • 逆向推理',
+        stars: 2,
+        prompt: v2.prompt,
+        subNote: '請輸入整數答案後按「提交答案」。',
+        placeholder: '輸入整數',
+        answer: v2.answer,
+        praise: v2.praise,
+        hints: [v2.hint1, v2.hint2],
+      };
+
+      // 題目 3：公因數與因數性質選擇題
+      const q3Variants = [
+        {
+          prompt: '18 和 24 的公因數中，最大的公因數是多少？',
+          options: ['6', '12', '3', '72'],
+          answer: '6',
+          hint1: '先分別寫出 18 的因數（1, 2, 3, 6, 9, 18）和 24 的因數（1, 2, 3, 4, 6, 8, 12, 24）。',
+          hint2: '找出兩個清單中「共同出現」的數字，再挑出當中最大的一個。',
+          praise: '完全正確！18 和 24 的公因數有 1, 2, 3, 6，當中最大的是 6。',
+        },
+        {
+          prompt: '關於「因數」與「倍數」的關係，下列哪一項敘述正確？',
+          options: [
+            '如果 8 是甲數的因數，那麼甲數一定是 8 的倍數',
+            '任何數的最大因數都是它自己的 2 倍',
+            '12 的因數一定比 12 的倍數大',
+            '一個數的因數有無限多個',
+          ],
+          answer: '如果 8 是甲數的因數，那麼甲數一定是 8 的倍數',
+          hint1: '因數與倍數是互相依存的：若 A 是 B 的因數，表示 B 可以被 A 整除，也就是 B 是 A 的倍數。',
+          hint2: '一個數最大的因數是「它本身」（不是 2 倍）；倍數有無限多個，但因數是有限的。',
+          praise: '觀念非常紮實！因數與倍數是相對的關係，掌握這個概念對高小數學很有幫助。',
+        },
+      ];
+      const v3 = MathUtil.pickRandom(q3Variants);
+      const q3 = {
+        id: 'fact-3',
+        type: 'single-choice',
+        difficulty: '中高級 • 觀念辨析',
+        stars: 1,
+        prompt: v3.prompt,
+        subNote: '請點選正確選項後按「提交答案」。',
+        options: MathUtil.shuffle(v3.options),
+        answer: v3.answer,
+        praise: v3.praise,
+        hints: [v3.hint1, v3.hint2],
+      };
+
+      // 題目 4：生活情境公因數應用
+      const q4Variants = [
+        {
+          prompt: '美術課要把一條長 24 cm 的彩帶和一條長 36 cm 的彩帶，剪成長度相等且為整數厘米的小段，不能有剩餘。每一小段最長可以是多少厘米？',
+          answer: 12,
+          hint1: '要同時剪完 24 cm 和 36 cm 且沒有剩餘，每一小段的長度必須同時是 24 和 36 的因數（即公因數）。',
+          hint2: '24 的因數有 1, 2, 3, 4, 6, 8, 12, 24；36 的因數有 1, 2, 3, 4, 6, 9, 12, 18, 36。找最大的共同因數！',
+          praise: '太棒了！你把剪彩帶問題轉化為求最大公因數，12 厘米是最長且剛好的長度！',
+        },
+        {
+          prompt: '哥哥有 18 粒朱古力，妹妹有 27 粒朱古力。他們要把各自的朱古力平均分給若干位同學，每位同學分到的朱古力數量要相同，且剛好分完。最多可以分給多少位同學？',
+          answer: 9,
+          hint1: '同學人數必須同時整除 18 和 27，也就是 18 和 27 的公因數。',
+          hint2: '18 和 27 的公因數有 1、3、9，題目問「最多」，所以選最大的公因數。',
+          praise: '漂亮！最多可以分給 9 位同學，每位分得 2 粒和 3 粒，剛好分完！',
+        },
+      ];
+      const v4 = MathUtil.pickRandom(q4Variants);
+      const q4 = {
+        id: 'fact-4',
+        type: 'number',
+        difficulty: '中高級 • 生活應用',
+        stars: 2,
+        prompt: v4.prompt,
+        subNote: '請輸入整數答案後按「提交答案」。',
+        placeholder: '輸入整數',
+        answer: v4.answer,
+        praise: v4.praise,
+        hints: [v4.hint1, v4.hint2],
+      };
+
+      return [q1, q2, q3, q4];
+    }
+
+    /**
+     * 產生「質數和合成數」分頁的 4 道中至高難度題目
+     * 題型：
+     *  1. multi-select（篩選格子）：從容易混淆的數字（如 51, 57, 87, 91, 97, 1, 2...）中挑出所有「質數」
+     *  2. single-choice（觀念辨析）：1 既不是質數也不是合成數、2 是唯一的偶數質數等易錯概念
+     *  3. number（質數推理）：兩個質數的和或積符合條件反推
+     *  4. single-choice（合成數判斷與分解推理）
+     */
+    function generatePrimesQuestions() {
+      // 題目 1：高小最易混淆質數／合成數篩選
+      const q1Variants = [
+        {
+          pool: [1, 2, 39, 51, 57, 67, 87, 91, 97],
+          targetKind: '質數',
+          prompt: '以下數字卡中，哪些是「質數」？高小同學最容易在 51、57、87、91、97 之間看走眼，請小心檢查！',
+        },
+        {
+          pool: [1, 2, 9, 21, 37, 49, 53, 77, 83],
+          targetKind: '質數',
+          prompt: '在下方數字卡中，找出所有的「質數」：',
+        },
+      ];
+      const v1 = MathUtil.pickRandom(q1Variants);
+      const answer1 = v1.pool.filter((n) => MathUtil.isPrime(n));
+
+      const q1 = {
+        id: 'prime-1',
+        type: 'multi-select',
+        difficulty: '高級 • 易混淆數辨析',
+        stars: 2,
+        prompt: v1.prompt,
+        subNote: '請點選所有「質數」數字卡（記住：質數只有 1 和它本身兩個因數）。',
+        options: v1.pool,
+        answer: answer1,
+        praise: '火眼金睛！你沒有被 51（3×17）、57（3×19）、87（3×29）、91（7×13）這些合成數騙倒！',
+        hints: [
+          '先排除 1（1 既不是質數也不是合成數）和明顯有其他因數的數；例如 51 的數字和 5+1=6 是 3 的倍數，所以 51 不是質數！',
+          '再試試用 3、7 等小數去除看：57 ÷ 3 = 19、87 ÷ 3 = 29、91 ÷ 7 = 13，它們都不是質數；只有尾數是質數的數才要進一步確認！',
+        ],
+      };
+
+      // 題目 2：1 與 2 的特殊地位辨析
+      const q2Variants = [
+        {
+          prompt: '為什麼數學上規定「1」既不是質數，也不是合成數？',
+          options: [
+            '因為 1 只有 1 個因數（它本身），不符合質數「有 2 個不同因數」的定義',
+            '因為 1 是最小的奇數，奇數都不能是質數',
+            '因為 1 不能被任何數整除',
+            '因為 1 是合成數的起點',
+          ],
+          answer: '因為 1 只有 1 個因數（它本身），不符合質數「有 2 個不同因數」的定義',
+          hint1: '回想質數的定義：大於 1 且「只有 1 和它本身兩個因數」的自然數。',
+          hint2: '1 的因數只有「1」這 1 個數，只有 1 個因數，所以既不是質數也不是合成數。',
+          praise: '觀念非常清晰！1 只有 1 個因數，這是小四至小六必須牢記的重要定義。',
+        },
+        {
+          prompt: '關於「2」這個數，下列哪一項敘述正確？',
+          options: [
+            '2 是唯一的雙數（偶數）質數',
+            '2 是合成數，因為它是最小的雙數',
+            '2 不是質數，因為質數全部都是單數（奇數）',
+            '2 只有 1 個因數',
+          ],
+          answer: '2 是唯一的雙數（偶數）質數',
+          hint1: '2 的因數只有 1 和 2，共 2 個因數。',
+          hint2: '其他大於 2 的雙數都能被 2 整除，因此都是合成數；只有 2 是雙數中的質數！',
+          praise: '太棒了！2 是質數家族裡唯一的雙數，很多進階題目都會用到這個特性！',
+        },
+      ];
+      const v2 = MathUtil.pickRandom(q2Variants);
+      const q2 = {
+        id: 'prime-2',
+        type: 'single-choice',
+        difficulty: '中高級 • 定義辨析',
+        stars: 1,
+        prompt: v2.prompt,
+        subNote: '請點選最正確的解釋後按「提交答案」。',
+        options: MathUtil.shuffle(v2.options),
+        answer: v2.answer,
+        praise: v2.praise,
+        hints: [v2.hint1, v2.hint2],
+      };
+
+      // 題目 3：質數推理填數
+      const q3Variants = [
+        {
+          prompt: '兩個質數的和是 20，其中一個質數是 7，另一個質數是多少？',
+          answer: 13,
+          hint1: '兩個數的和是 20，其中一個是 7，先用減法算算另一個數是多少。',
+          hint2: '20 − 7 = 13。再檢查 13 是否只有 1 和 13 兩個因數（是否為質數）。',
+          praise: '計算又快又準！7 和 13 都是質數，而且 7 + 13 = 20。',
+        },
+        {
+          prompt: '兩個質數的積是 14，這兩個質數的和是多少？',
+          answer: 9,
+          hint1: '先把 14 寫成兩個質數相乘：14 = □ × △。',
+          hint2: '2 和 7 都是質數，且 2 × 7 = 14；題目問的是它們的「和」，別忘了相加！',
+          praise: '細心又聰明！2 + 7 = 9，你完全看懂了題目問的是「和」而不是其中一個數！',
+        },
+        {
+          prompt: '比 30 大的最小質數是多少？',
+          answer: 31,
+          hint1: '從 31 開始往上檢查：31、32、33、34……',
+          hint2: '32 是雙數、33 是 3 的倍數、34 是雙數；先看看 31 有沒有除了 1 和 31 以外的因數。',
+          praise: '出色！31 只能被 1 和 31 整除，是比 30 大的最小質數！',
+        },
+      ];
+      const v3 = MathUtil.pickRandom(q3Variants);
+      const q3 = {
+        id: 'prime-3',
+        type: 'number',
+        difficulty: '中高級 • 質數推理',
+        stars: 2,
+        prompt: v3.prompt,
+        subNote: '請輸入整數答案後按「提交答案」。',
+        placeholder: '輸入整數',
+        answer: v3.answer,
+        praise: v3.praise,
+        hints: [v3.hint1, v3.hint2],
+      };
+
+      // 題目 4：合成數判斷與推理
+      const q4Variants = [
+        {
+          prompt: '下列哪一組數「全部」都是合成數？',
+          options: [
+            '15、21、27、39',
+            '2、11、13、17',
+            '1、4、6、8',
+            '3、9、19、25',
+          ],
+          answer: '15、21、27、39',
+          hint1: '合成數是指「除了 1 和它本身外，還有其他因數」的大於 1 的整數。只要組內有一個質數或 1，就不是全部都是合成數。',
+          hint2: '檢查第一組：15(3×5)、21(3×7)、27(3×9)、39(3×13)，每一個都能被 3 整除！',
+          praise: '太厲害了！15、21、27、39 都是 3 的倍數且大於 3，全部都是合成數！',
+        },
+        {
+          prompt: '一個合成數最少有多少個因數？',
+          options: ['3 個', '1 個', '2 個', '4 個'],
+          answer: '3 個',
+          hint1: '質數有 2 個因數（1 和自己）；合成數比質數多至少 1 個因數。',
+          hint2: '以最小的合成數 4 為例，它的因數有 1、2、4，一共幾個？',
+          praise: '完全正確！合成數最少有 3 個因數（例如 4 有 1、2、4 共 3 個因數）。',
+        },
+      ];
+      const v4 = MathUtil.pickRandom(q4Variants);
+      const q4 = {
+        id: 'prime-4',
+        type: 'single-choice',
+        difficulty: '中高級 • 合成數推理',
+        stars: 1,
+        prompt: v4.prompt,
+        subNote: '請點選正確選項後按「提交答案」。',
+        options: MathUtil.shuffle(v4.options),
+        answer: v4.answer,
+        praise: v4.praise,
+        hints: [v4.hint1, v4.hint2],
+      };
+
+      return [q1, q2, q3, q4];
+    }
+
+    function buildAllQuestions() {
+      return {
+        multiples: generateMultiplesQuestions(),
+        factors: generateFactorsQuestions(),
+        primes: generatePrimesQuestions(),
+      };
+    }
+
+    // ------------------------- 4. 遊戲狀態管理 -------------------------
+    const state = {
+      activeTopicId: 'multiples',
+      activeQuestionIndex: 0,
+      questionsByTopic: buildAllQuestions(),
+      // 每題作答紀錄：{ draft, attempts, wrongCount, hintLevel, solved, earnedStars, feedbackType, feedbackMessage }
+      progressByQuestionId: {},
+      newlyEarnedStarId: null,
+    };
+
+    function getCurrentTopicQuestions() {
+      return state.questionsByTopic[state.activeTopicId] || [];
+    }
+
+    function getCurrentQuestion() {
+      const list = getCurrentTopicQuestions();
+      return list[state.activeQuestionIndex] || list[0];
+    }
+
+    function getQuestionProgress(question) {
+      if (!state.progressByQuestionId[question.id]) {
+        state.progressByQuestionId[question.id] = {
+          draft: question.type === 'multi-select' ? [] : '',
+          attempts: 0,
+          wrongCount: 0,
+          hintLevel: 0, // 0: 未顯示提示, 1: 第1層提示, 2: 第2層提示
+          solved: false,
+          earnedStars: 0,
+          feedbackType: null, // 'success' | 'hint' | null
+          feedbackMessage: '',
+        };
+      }
+      return state.progressByQuestionId[question.id];
+    }
+
+    function computeStats() {
+      let totalStars = 0;
+      let maxStars = 0;
+      let solvedCount = 0;
+      let totalQuestions = 0;
+
+      const topicStats = {};
+      TOPICS.forEach((t) => {
+        const qs = state.questionsByTopic[t.id] || [];
+        let tStars = 0;
+        let tMaxStars = 0;
+        let tSolved = 0;
+
+        qs.forEach((q) => {
+          totalQuestions += 1;
+          tMaxStars += q.stars;
+          maxStars += q.stars;
+
+          const prog = state.progressByQuestionId[q.id];
+          if (prog && prog.solved) {
+            solvedCount += 1;
+            tSolved += 1;
+            tStars += prog.earnedStars;
+            totalStars += prog.earnedStars;
+          }
+        });
+
+        topicStats[t.id] = {
+          stars: tStars,
+          maxStars: tMaxStars,
+          solved: tSolved,
+          total: qs.length,
+          allSolved: qs.length > 0 && tSolved === qs.length,
+        };
+      });
+
+      return {
+        totalStars,
+        maxStars,
+        solvedCount,
+        totalQuestions,
+        topicStats,
+      };
+    }
+
+    // ------------------------- 5. 作答驗證與引導提示邏輯 -------------------------
+    function evaluateAnswer(question, draft) {
+      if (question.type === 'multi-select') {
+        if (!Array.isArray(draft) || draft.length === 0) {
+          return { validInput: false, isCorrect: false };
+        }
+        return {
+          validInput: true,
+          isCorrect: MathUtil.arraysEqualSet(draft, question.answer),
+        };
+      }
+
+      if (question.type === 'number') {
+        const trimmed = String(draft ?? '').trim();
+        if (trimmed === '' || Number.isNaN(Number(trimmed))) {
+          return { validInput: false, isCorrect: false };
+        }
+        return {
+          validInput: true,
+          isCorrect: Number(trimmed) === Number(question.answer),
+        };
+      }
+
+      if (question.type === 'single-choice') {
+        if (!draft) {
+          return { validInput: false, isCorrect: false };
+        }
+        return {
+          validInput: true,
+          isCorrect: String(draft) === String(question.answer),
+        };
+      }
+
+      return { validInput: false, isCorrect: false };
+    }
+
+    function handleSubmitAnswer() {
+      const question = getCurrentQuestion();
+      const prog = getQuestionProgress(question);
+      const { validInput, isCorrect } = evaluateAnswer(question, prog.draft);
+
+      if (!validInput) {
+        SoundFX.playHint();
+        prog.feedbackType = 'hint';
+        prog.feedbackMessage =
+          question.type === 'multi-select'
+            ? '請先點選至少一個數字卡，再按「提交答案」喔！'
+            : question.type === 'number'
+            ? '請先輸入一個整數，再按「提交答案」喔！'
+            : '請先點選一個選項，再按「提交答案」喔！';
+        renderAll();
+        return;
+      }
+
+      prog.attempts += 1;
+
+      if (isCorrect) {
+        const wasAlreadySolved = prog.solved;
+        prog.solved = true;
+        // 首次答對獲得全額星星；若之前曾答錯但最終靠自己推理答對，仍給予星星鼓勵（至少 1 顆）
+        if (!wasAlreadySolved) {
+          prog.earnedStars = prog.wrongCount >= 2 ? Math.max(1, question.stars - 1) : question.stars;
+          state.newlyEarnedStarId = question.id;
+          SoundFX.playCorrect();
+        } else {
+          SoundFX.playClick();
+        }
+
+        prog.feedbackType = 'success';
+        prog.feedbackMessage = question.praise;
+
+        const statsAfter = computeStats();
+        if (!wasAlreadySolved && statsAfter.topicStats[state.activeTopicId]?.allSolved) {
+          setTimeout(() => SoundFX.playBadge(), 360);
+        }
+      } else {
+        // 答錯：絕不直接顯示正確答案，改為提供分層引導提示
+        prog.wrongCount += 1;
+        prog.hintLevel = Math.min(2, Math.max(prog.hintLevel + 1, prog.wrongCount >= 2 ? 2 : 1));
+        prog.feedbackType = 'hint';
+
+        const activeHintText =
+          question.hints[prog.hintLevel - 1] ||
+          question.hints[0] ||
+          '再細心讀一次題目條件，試試用除法或列舉法想一想！';
+
+        prog.feedbackMessage = `差一點點！別急著猜，我們一起看線索再試一次（絕不直接揭曉答案）：${activeHintText}`;
+        SoundFX.playHint();
+
+        // 觸發卡片輕微震動回饋
+        const cardEl = document.getElementById('question-stage');
+        if (cardEl) {
+          cardEl.classList.remove('animate-shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('animate-shake');
+        }
+      }
+
+      renderAll();
+    }
+
+    function handleRevealNextHintManually() {
+      const question = getCurrentQuestion();
+      const prog = getQuestionProgress(question);
+      if (prog.hintLevel < 2) {
+        prog.hintLevel += 1;
+      } else {
+        prog.hintLevel = 1;
+      }
+      prog.feedbackType = 'hint';
+      prog.feedbackMessage = `思考引導（第 ${prog.hintLevel} 層）：${question.hints[prog.hintLevel - 1]}`;
+      SoundFX.playHint();
+      renderAll();
+    }
+
+    // ------------------------- 6. 畫面渲染引擎 -------------------------
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function renderHeaderStats(stats) {
+      document.getElementById('total-stars-count').textContent = stats.totalStars;
+      document.getElementById('max-stars-count').textContent = `/ ${stats.maxStars}`;
+      document.getElementById('solved-questions-count').textContent = stats.solvedCount;
+      document.getElementById('total-questions-count').textContent = `/ ${stats.totalQuestions}`;
+
+      const pct =
+        stats.totalQuestions > 0
+          ? Math.round((stats.solvedCount / stats.totalQuestions) * 100)
+          : 0;
+      document.getElementById('completion-summary').textContent = `全站解題進度：${pct}%`;
+
+      const soundEnabled = SoundFX.isEnabled();
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      soundBtn.setAttribute('aria-pressed', String(!soundEnabled));
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-label').textContent = soundEnabled ? '音效已開' : '音效已關';
+    }
+
+    function renderTopicTabs(stats) {
+      const nav = document.querySelector('header nav');
+      nav.innerHTML = '';
+
+      TOPICS.forEach((topic) => {
+        const tStat = stats.topicStats[topic.id];
+        const isActive = topic.id === state.activeTopicId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex items-center justify-between gap-2 px-4 py-3 rounded-2xl text-left transition cursor-pointer ${
+          isActive ? topic.activeTabClass : topic.inactiveTabClass
+        }`;
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+
+        btn.innerHTML = `
+          <div>
+            <div class="text-sm sm:text-base font-extrabold">${escapeHtml(topic.tabLabel)}</div>
+            <div class="text-[11px] opacity-85 tabular-nums">
+              已解 ${tStat.solved}/${tStat.total} 題 ${tStat.allSolved ? '• 🏅' : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 bg-black/15 px-2.5 py-1 rounded-xl text-xs font-extrabold tabular-nums">
+            <span class="text-amber-300">★</span>
+            <span>${tStat.stars}/${tStat.maxStars}</span>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.activeTopicId = topic.id;
+          state.activeQuestionIndex = 0;
+          state.newlyEarnedStarId = null;
+          renderAll();
+        });
+
+        nav.appendChild(btn);
+      });
+    }
+
+    function renderTopicBanner(stats) {
+      const topic = TOPICS.find((t) => t.id === state.activeTopicId) || TOPICS[0];
+      const tStat = stats.topicStats[topic.id];
+
+      const pill = document.getElementById('topic-pill');
+      pill.className = `px-3 py-1 rounded-full text-xs font-bold tracking-wide ${topic.accentClass}`;
+      pill.textContent = topic.badgeText;
+
+      document.getElementById('topic-stars-status').textContent =
+        `本頁星星：${tStat.stars} / ${tStat.maxStars} ★`;
+
+      const badgeSlot = document.getElementById('topic-badge-slot');
+      if (tStat.allSolved) {
+        badgeSlot.classList.remove('hidden');
+        badgeSlot.textContent = `🏅「${topic.badgeTitle}」徽章已解鎖！`;
+      } else {
+        badgeSlot.classList.add('hidden');
+      }
+
+      document.getElementById('topic-title').textContent = topic.title;
+      document.getElementById('topic-desc').textContent = topic.description;
+    }
+
+    function renderQuestionStepper() {
+      const stepper = document.getElementById('question-stepper');
+      stepper.innerHTML = '';
+      const questions = getCurrentTopicQuestions();
+
+      questions.forEach((q, idx) => {
+        const prog = getQuestionProgress(q);
+        const isCurrent = idx === state.activeQuestionIndex;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        let styleClass =
+          'bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/50';
+        if (isCurrent) {
+          styleClass = 'bg-navy-900 text-white border-navy-900 shadow-md';
+        } else if (prog.solved) {
+          styleClass = 'bg-emerald-50 text-emerald-900 border-emerald-300';
+        } else if (prog.hintLevel > 0) {
+          styleClass = 'bg-amber-50 text-amber-900 border-amber-300';
+        }
+
+        btn.className = `px-4 py-2.5 rounded-2xl border text-xs sm:text-sm font-bold shrink-0 transition cursor-pointer flex items-center gap-2 ${styleClass}`;
+        btn.innerHTML = `
+          <span>第 ${idx + 1} 題</span>
+          ${prog.solved ? `<span class="text-amber-400">★${prog.earnedStars}</span>` : `<span class="opacity-70">(${q.stars}★)</span>`}
+        `;
+
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.activeQuestionIndex = idx;
+          state.newlyEarnedStarId = null;
+          renderAll();
+        });
+
+        stepper.appendChild(btn);
+      });
+    }
+
+    function renderQuestionStage() {
+      const stage = document.getElementById('question-stage');
+      const questions = getCurrentTopicQuestions();
+      const question = getCurrentQuestion();
+      const prog = getQuestionProgress(question);
+      const isStarAnimating = state.newlyEarnedStarId === question.id;
+
+      // 星星圖示列
+      const starsHtml = Array.from({ length: question.stars })
+        .map((_, i) => {
+          const lit = prog.solved && i < prog.earnedStars;
+          return `<span class="text-xl sm:text-2xl ${
+            lit ? 'text-amber-400' : 'text-slate-200'
+          } ${lit && isStarAnimating ? 'animate-star inline-block' : ''}">★</span>`;
+        })
+        .join('');
+
+      // 互動答題區塊
+      let inputAreaHtml = '';
+
+      if (question.type === 'multi-select') {
+        const selectedSet = new Set(Array.isArray(prog.draft) ? prog.draft.map(Number) : []);
+        const cardsHtml = question.options
+          .map((num) => {
+            const isSelected = selectedSet.has(Number(num));
+            return `
+              <button
+                type="button"
+                data-multi-val="${num}"
+                aria-pressed="${isSelected}"
+                class="multi-card-btn py-3.5 px-3 rounded-2xl border-2 text-lg sm:text-xl font-extrabold tabular-nums transition cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                  isSelected
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-md scale-[1.02]'
+                    : 'bg-slate-50 hover:bg-blue-50 text-slate-800 border-slate-200 hover:border-blue-300'
+                }"
+              >
+                <span>${num}</span>
+                <span class="text-[11px] font-semibold ${isSelected ? 'text-blue-100' : 'text-slate-400'}">
+                  ${isSelected ? '已選取 ✓' : '點選'}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+
+        inputAreaHtml = `
+          <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3 my-4">
+            ${cardsHtml}
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-500 mb-4">
+            <span>已選取 ${selectedSet.size} 個數字</span>
+            <button
+              type="button"
+              id="clear-multi-btn"
+              class="text-slate-600 hover:text-slate-900 underline font-semibold cursor-pointer"
+            >
+              清除重選
+            </button>
+          </div>
+        `;
+      } else if (question.type === 'single-choice') {
+        const choicesHtml = question.options
+          .map((opt, idx) => {
+            const isSelected = String(prog.draft) === String(opt);
+            const letter = ['A', 'B', 'C', 'D'][idx] || String(idx + 1);
+            return `
+              <button
+                type="button"
+                data-choice-val="${escapeHtml(opt)}"
+                aria-pressed="${isSelected}"
+                class="choice-option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition cursor-pointer flex items-center gap-3.5 ${
+                  isSelected
+                    ? 'bg-blue-50 border-blue-600 text-navy-900 shadow-sm'
+                    : 'bg-slate-50/80 hover:bg-slate-100 border-slate-200 text-slate-800'
+                }"
+              >
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-sm shrink-0 ${
+                  isSelected ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 border border-slate-300'
+                }">
+                  ${letter}
+                </span>
+                <span class="text-sm sm:text-base font-bold leading-snug">${escapeHtml(opt)}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        inputAreaHtml = `
+          <div class="grid grid-cols-1 gap-2.5 sm:gap-3 my-4">
+            ${choicesHtml}
+          </div>
+        `;
+      } else if (question.type === 'number') {
+        const quickPads = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+        const padHtml = quickPads
+          .map(
+            (d) => `
+            <button
+              type="button"
+              data-digit="${d}"
+              class="digit-pad-btn py-2.5 rounded-xl bg-slate-100 hover:bg-blue-100 active:scale-95 text-slate-800 font-extrabold text-base tabular-nums border border-slate-200 transition cursor-pointer"
+            >
+              ${d}
+            </button>
+          `
+          )
+          .join('');
+
+        inputAreaHtml = `
+          <div class="my-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+              <input
+                id="number-answer-input"
+                type="number"
+                inputmode="numeric"
+                value="${escapeHtml(prog.draft)}"
+                placeholder="${escapeHtml(question.placeholder || '輸入整數')}"
+                class="w-full sm:w-64 px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none text-lg sm:text-xl font-extrabold tabular-nums text-navy-900 bg-white"
+              />
+              <button
+                type="button"
+                id="backspace-digit-btn"
+                class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-200 cursor-pointer self-start sm:self-auto"
+              >
+                ⌫ 退格
+              </button>
+            </div>
+            <!-- 方便平板／觸控螢幕快速點選數字 -->
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 max-w-xl">
+              ${padHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // 回饋提示框（答對讚賞 或 答錯分層引導提示，絕不直接顯示答案）
+      let feedbackBoxHtml = '';
+      if (prog.feedbackMessage) {
+        if (prog.feedbackType === 'success') {
+          feedbackBoxHtml = `
+            <div class="animate-pop-in mt-5 p-4 sm:p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-950">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl shrink-0">🌟</span>
+                <div>
+                  <div class="font-black text-emerald-800 text-base sm:text-lg mb-1">
+                    答對了！獲得 ${prog.earnedStars} 顆星星！
+                  </div>
+                  <p class="text-sm sm:text-base leading-relaxed font-medium">
+                    ${escapeHtml(prog.feedbackMessage)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          feedbackBoxHtml = `
+            <div class="animate-pop-in mt-5 p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950">
+              <div class="flex items-start gap-3">
+                <span class="text-2xl shrink-0">🧭</span>
+                <div>
+                  <div class="font-black text-amber-900 text-base mb-1">
+                    引導思考（第 ${prog.hintLevel || 1} 層提示 • 不直接揭曉答案）
+                  </div>
+                  <p class="text-sm sm:text-base leading-relaxed font-medium">
+                    ${escapeHtml(prog.feedbackMessage)}
+                  </p>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const hasNextQuestion = state.activeQuestionIndex < questions.length - 1;
+      const hasPrevQuestion = state.activeQuestionIndex > 0;
+
+      stage.innerHTML = `
+        <article class="animate-pop-in">
+          <!-- 題目標頭資訊 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-navy-900 text-white text-xs font-extrabold">
+                第 ${state.activeQuestionIndex + 1} / ${questions.length} 題
+              </span>
+              <span class="px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">
+                ${escapeHtml(question.difficulty)}
+              </span>
+              ${
+                prog.solved
+                  ? '<span class="px-3 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold">✓ 已完成</span>'
+                  : ''
+              }
+            </div>
+            <div class="flex items-center gap-1" title="本題可獲星星">
+              ${starsHtml}
+              <span class="ml-1 text-xs font-bold text-slate-500 tabular-nums">
+                (${prog.solved ? prog.earnedStars : question.stars} 顆星)
+              </span>
+            </div>
+          </div>
+
+          <!-- 題目敘述 -->
+          <div class="mt-5">
+            <h3 class="text-lg sm:text-xl lg:text-2xl font-black text-navy-900 leading-relaxed">
+              ${escapeHtml(question.prompt)}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+              ${escapeHtml(question.subNote || '')}
+            </p>
+          </div>
+
+          <!-- 作答互動區 -->
+          ${inputAreaHtml}
+
+          <!-- 操作按鈕列 -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button
+                id="submit-answer-btn"
+                type="button"
+                class="px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md transition cursor-pointer"
+              >
+                ${prog.solved ? '再次檢查答案' : '提交答案'}
+              </button>
+
+              <button
+                id="need-hint-btn"
+                type="button"
+                class="px-4 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 font-bold text-xs sm:text-sm border border-amber-300 transition cursor-pointer"
+              >
+                💡 給我思考提示
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="prev-question-btn"
+                type="button"
+                ${!hasPrevQuestion ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-2xl border border-slate-200 font-bold text-xs sm:text-sm transition ${
+                  hasPrevQuestion
+                    ? 'bg-white hover:bg-slate-50 text-slate-700 cursor-pointer'
+                    : 'bg-slate-50 text-slate-300 cursor-not-allowed'
+                }"
+              >
+                ← 上一題
+              </button>
+              <button
+                id="next-question-btn"
+                type="button"
+                ${!hasNextQuestion ? 'disabled' : ''}
+                class="px-4 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition ${
+                  hasNextQuestion
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm cursor-pointer'
+                    : 'bg-slate-100 text-slate-300 cursor-not-allowed'
+                }"
+              >
+                下一題 →
+              </button>
+            </div>
+          </div>
+
+          <!-- 回饋與引導提示區 -->
+          ${feedbackBoxHtml}
+        </article>
+      `;
+
+      bindQuestionEvents(question, prog);
+    }
+
+    function bindQuestionEvents(question, prog) {
+      // 多選數字卡
+      document.querySelectorAll('.multi-card-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const val = Number(btn.getAttribute('data-multi-val'));
+          const current = new Set(Array.isArray(prog.draft) ? prog.draft.map(Number) : []);
+          if (current.has(val)) {
+            current.delete(val);
+          } else {
+            current.add(val);
+          }
+          prog.draft = Array.from(current).sort((a, b) => a - b);
+          renderAll();
+        });
+      });
+
+      const clearMultiBtn = document.getElementById('clear-multi-btn');
+      if (clearMultiBtn) {
+        clearMultiBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          prog.draft = [];
+          renderAll();
+        });
+      }
+
+      // 單選題
+      document.querySelectorAll('.choice-option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          prog.draft = btn.getAttribute('data-choice-val') || '';
+          renderAll();
+        });
+      });
+
+      // 數字輸入框與小鍵盤
+      const numInput = document.getElementById('number-answer-input');
+      if (numInput) {
+        numInput.addEventListener('input', (e) => {
+          prog.draft = e.target.value;
+        });
+        numInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleSubmitAnswer();
+          }
+        });
+      }
+
+      document.querySelectorAll('.digit-pad-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const d = btn.getAttribute('data-digit') || '';
+          const nextVal = `${prog.draft ?? ''}${d}`;
+          prog.draft = nextVal;
+          renderAll();
+        });
+      });
+
+      const backspaceBtn = document.getElementById('backspace-digit-btn');
+      if (backspaceBtn) {
+        backspaceBtn.addEventListener('click', () => {
+          SoundFX.playClick();
+          const str = String(prog.draft ?? '');
+          prog.draft = str.slice(0, -1);
+          renderAll();
+        });
+      }
+
+      // 提交、提示、上下一題
+      document.getElementById('submit-answer-btn')?.addEventListener('click', handleSubmitAnswer);
+      document.getElementById('need-hint-btn')?.addEventListener('click', handleRevealNextHintManually);
+
+      document.getElementById('prev-question-btn')?.addEventListener('click', () => {
+        if (state.activeQuestionIndex > 0) {
+          SoundFX.playClick();
+          state.activeQuestionIndex -= 1;
+          state.newlyEarnedStarId = null;
+          renderAll();
+        }
+      });
+
+      document.getElementById('next-question-btn')?.addEventListener('click', () => {
+        const len = getCurrentTopicQuestions().length;
+        if (state.activeQuestionIndex < len - 1) {
+          SoundFX.playClick();
+          state.activeQuestionIndex += 1;
+          state.newlyEarnedStarId = null;
+          renderAll();
+        }
+      });
+    }
+
+    function renderAll() {
+      const stats = computeStats();
+      renderHeaderStats(stats);
+      renderTopicTabs(stats);
+      renderTopicBanner(stats);
+      renderQuestionStepper();
+      renderQuestionStage();
+    }
+
+    // ------------------------- 7. 全域按鈕與初始化 -------------------------
+    document.getElementById('sound-toggle-btn')?.addEventListener('click', () => {
+      SoundFX.toggle();
+      renderAll();
+    });
+
+    document.getElementById('reshuffle-topic-btn')?.addEventListener('click', () => {
+      SoundFX.playClick();
+      const topicId = state.activeTopicId;
+      // 清除該主題舊題目的作答紀錄
+      const oldList = state.questionsByTopic[topicId] || [];
+      oldList.forEach((q) => {
+        delete state.progressByQuestionId[q.id];
+      });
+
+      if (topicId === 'multiples') {
+        state.questionsByTopic.multiples = generateMultiplesQuestions();
+      } else if (topicId === 'factors') {
+        state.questionsByTopic.factors = generateFactorsQuestions();
+      } else if (topicId === 'primes') {
+        state.questionsByTopic.primes = generatePrimesQuestions();
+      }
+
+      state.activeQuestionIndex = 0;
+      state.newlyEarnedStarId = null;
+      renderAll();
+    });
+
+    document.getElementById('reset-topic-btn')?.addEventListener('click', () => {
+      SoundFX.playClick();
+      const topicId = state.activeTopicId;
+      const list = state.questionsByTopic[topicId] || [];
+      list.forEach((q) => {
+        delete state.progressByQuestionId[q.id];
+      });
+      state.activeQuestionIndex = 0;
+      state.newlyEarnedStarId = null;
+      renderAll();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
